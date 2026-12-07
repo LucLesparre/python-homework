@@ -85,7 +85,7 @@ Si la direction demandée est l'inverse de la direction actuelle (`is_reverse`),
 
 Rejouez, et tentez le bug de l'ouverture de séance : le serpent va vers la droite, tapez très vite ↑ puis ←. Que se passe-t-il, et pourquoi le bug a-t-il disparu ? Lisez la boucle de `render.py` pour répondre.
 
-Le serpent meurt car la seule action retenue (la dernière) dans l'intervalle de temps d'actualisation est ←
+Le serpent continu tout droit car la seule action retenue (la dernière) dans l'intervalle de temps d'actualisation est ←
 
 ## Étape 3 – Deux serpents
 
