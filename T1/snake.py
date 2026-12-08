@@ -25,57 +25,92 @@ UP, DOWN, LEFT, RIGHT = (0, -1), (0, +1), (-1, 0), (+1, 0)
 
 def in_scope(tile):
     """Vrai si la case `tile` = (x, y) est sur le plateau."""
-    raise NotImplementedError("étape 5")
+    return 0<=x<30 and 0<=y<30
 
 
 def next_head(snake, direction):
     """La case où arrive la tête (le dernier élément de `snake`)."""
-    raise NotImplementedError("étape 5")
-
+    return (snake[-1][0] + direction[0], snake[-1][1] + direction[1])
 
 def turn(direction, key):
     """La nouvelle direction après l'appui sur la touche `key` (ex. pg.K_UP)."""
-    raise NotImplementedError("étape 6")
-
+    touche=direction
+    if key==pg.K_UP:
+        touche=UP
+    elif key==pg.K_DOWN:
+        touche=DOWN
+    elif key==pg.K_LEFT:
+        touche=LEFT
+    elif key==pg.K_RIGHT:
+        touche=RIGHT
+    interdit = (direction[0]*-1,direction[1]*-1)
+    if touche!=interdit:
+        return touche
+    else:
+        return direction
 
 def move(snake, direction, fruit):
     """Avance le serpent d'une case, en modifiant la liste `snake` sur place.
 
     Renvoie ce qui s'est passé : "ate", "moved", "self-bite" ou "out-of-board".
     """
-    raise NotImplementedError("étapes 5, 7 et 8")
+    snake.append(next_head(snake,direction))
+    if not fruit:
+        snake.pop(0)
+    return "moved"
 
 
 def random_fruit(snake):
-    """Une case libre du plateau, tirée au hasard."""
-    raise NotImplementedError("étape 7")
+    x,y = randint(0,29),randint(0,29)
+    return (x,y)
 
 
+
+def draw_rect(screen,x,y,color):
+    rect = pg.Rect(x*20,20*y,20,20)
+    pg.draw.rect(screen, color, rect)
+
+def draw_snake(screen,snake):
+    for i,j in snake:
+        draw_rect(screen,i,j, (0,150,0))
 # --- la boucle de jeu --------------------------------------------------------
 
 
 def main():
     pg.init()
-    screen = pg.display.set_mode((400, 300))
+    screen = pg.display.set_mode((600, 600))
     clock = pg.time.Clock()
     running = True
-    
+    snake = [(10, 15), (11, 15), (12, 15)]
+    direction=(0,1)
     while running:
-        print('tour')
         # au plus 1 image par seconde
-        clock.tick(1)
+        clock.tick(6)
 
         # 1. les événements : il faut les lire, sinon la fenêtre ne répond pas
         for event in pg.event.get():
             if (event.type == pg.QUIT) or (event.type==pg.KEYDOWN and event.key==pg.K_q):
                 running=False
-            print(event)
-    
+            if event.type==pg.KEYDOWN and event.key in [pg.K_UP,pg.K_DOWN,pg.K_RIGHT,pg.K_LEFT]:
+                direction=turn(direction, event.key)
+
+        screen.fill((255,255,255))
+
+        for i in range(0,31):
+            for j in range(0,31):
+                if (i+j)%2==1:
+                    draw_rect(screen, i,j,(240,240,240))
+        
+        
+        draw_snake(screen, snake)
+        x,y = random_fruit(snake)
+        draw_rect(screen, x,y,(200,0,0))
+        
+
 
         # 2. l'état (rien pour l'instant)
-
+        move(snake,direction,False)
         # 3. l'affichage : on prépare l'image en mémoire...
-        screen.fill((randint(0, 255), randint(0, 255), randint(0, 255)))
         # ... puis on l'envoie à l'écran, une seule fois par tour de boucle
         pg.display.update()
     pg.quit()
