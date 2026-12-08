@@ -100,13 +100,21 @@ def ranked(state: State, me: int, moves: list[Direction], score) -> list[Directi
 
 def greedy(state: State, me: int, d: Direction) -> int:
     """Moins la distance au fruit après le coup `d` : plus on est près, plus c'est grand."""
-    raise NotImplementedError("étape 2")
+    return X*Y-distances(after(state,me,d), state.fruit)
 
+def neighbours(state: State, tile: Tile) -> list[tuple[Direction, Tile]]:
+    """Les cases libres voisines de `tile`, avec la direction pour y aller."""
+    obstacles = {t for snake in state.snakes for t in snake.body}
+    result = []
+    for d in DIRECTIONS:
+        nxt = (tile[0] + d[0], tile[1] + d[1])
+        if in_scope(nxt) and nxt not in obstacles:
+            result.append((d, nxt))
+    return result
 
 def roomy(state: State, me: int, d: Direction) -> int:
     """Le nombre de cases que ma tête peut encore atteindre après le coup `d`."""
-    raise NotImplementedError("étape 2")
-
+    return len(neighbours(after(state,me,d),d))
 
 # --- étape 3 : la fabrique ----------------------------------------------------------
 
