@@ -100,7 +100,8 @@ def ranked(state: State, me: int, moves: list[Direction], score) -> list[Directi
 
 def greedy(state: State, me: int, d: Direction) -> int:
     """Moins la distance au fruit après le coup `d` : plus on est près, plus c'est grand."""
-    return X*Y-distances(after(state,me,d), state.fruit)
+    print(after(state,me,d).snakes[me].head(), state.fruit)
+    return X*Y-distances(after(state,me,d), after(state,me,d).snakes[me].head())[state.fruit]
 
 def neighbours(state: State, tile: Tile) -> list[tuple[Direction, Tile]]:
     """Les cases libres voisines de `tile`, avec la direction pour y aller."""
@@ -121,8 +122,17 @@ def roomy(state: State, me: int, d: Direction) -> int:
 
 def make_bot(score):
     """Un bot qui joue, parmi les coups sûrs, celui que `score` préfère."""
-    raise NotImplementedError("étape 3")
-
+    def move(state,me):
+        sure=sure_moves(state,me)
+        unsure=safe_moves(state,me)
+        if sure:
+            ranked(state,me,sure,score)[0]
+        elif unsure:
+            ranked(state,me,unsure,score)[0]
+        else:
+            return state.snakes[me].direction
+    
+    return move
 
 # --- étape 4 : mélanger deux scores ----------------------------------------------------
 
@@ -139,3 +149,8 @@ def mix(a, b, w: float):
 def move(state: State, me: int) -> Direction:
     """En attendant vos bots : tout droit. À l'étape 6, remplacez-la par `move = …`."""
     return state.snakes[me].direction
+
+
+gourmand = make_bot(greedy)
+spacieux = make_bot(roomy)
+territorial = make_bot(territory)

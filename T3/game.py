@@ -26,6 +26,11 @@ class Snake:
 
     def head(self) -> Tile:
         return self.body[-1]
+    def __len__(self):
+        return len(self.body)
+    def __getitem__(self,indice):
+        return self.body[indice]
+    
 
 
 @dataclass(frozen=True)
