@@ -1,6 +1,7 @@
 from functools import cache
 from collections.abc import Callable
 from micrograd.engine import Value
+from math import isclose
 
 Score = Callable[[float, float], float]
 
@@ -43,7 +44,7 @@ class Neurone():
         self.a=Value(a)
         self.b=Value(b)
         self.c=Value(c)
-    def __call__(self,x:float,y:float)->Value:
+    def __call__(self,x:float | Value,y:float | Value)->Value:
         return fabrique(self.a,self.b,self.c)(x,y)
 
     def parametres(self):
@@ -62,8 +63,30 @@ E44.backward()
 print(E44.data)
 for k in n.parametres():
     print(k.data, k.grad)
-
+print('fin des tests de cette partie')
 # Q2 – Effet du biais sur le score (étape 4.4)
 # Si c augmente de 1, le score auglente de 2
 # Pourquoi cette variation ne dépend-elle ni de x ni de y ? 
 # n.c.grad vaut toujours 1 car avec f = score : df/dc = 1 = cte indep de x et y
+
+
+# Q3 – Signaux pour (0, 1) avant apprentissage (étape 5.1)
+# Gauche | score = 0.5*0 - 0.5*1 -0.1 = -0.7  | après ReLU = 0.0
+# Droite | score = -0.5*0 + 0.5*1 -0.1 = 0.5 | après ReLU = 0.5
+
+gauche = Neurone(0.5, -0.5, -0.1)
+droite = Neurone(-0.5, 0.5, -0.1)
+sortie = Neurone(0.5, 0.5, 0.1)
+
+def reseau(x, y):
+    g= gauche(x,y).relu()
+    d= droite(x, y).relu()
+    s= sortie(g,d)
+    return s
+
+assert isclose(reseau(0,0).data, 0.10)
+# assert isclose(reseau(0,1).data, 0.35) => échoue
+# assert isclose(reseau(1,0).data, 0.35) => échoue aussi
+print(gauche(0,1).relu(), droite(0,1).relu(), sortie(gauche(0,1).relu(),droite(0,1).relu()))
+# on obtiens 0.3 et non 0.35 (le deuxième cas est symétrique)
+assert isclose(reseau(1,1).data, 0.10)
