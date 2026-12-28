@@ -1,9 +1,10 @@
 from functools import cache
 from collections.abc import Callable
+from micrograd.engine import Value
 
 Score = Callable[[float, float], float]
 
-def fabrique(a :float,b:float,c:float):
+def fabrique(a :float,b:float,c:float)->Score:
     def score_affine(x:float,y:float)->float:
         return a*x + b*y +c
     return score_affine
@@ -16,7 +17,7 @@ COUPLES = [(0,0),
 @cache
 def table(score:Score)->list[int]:
     calcul = [score(*e) for e in COUPLES]
-    result = [1 if e > 0 else 0 for e in calcul]
+    result = [1 if e.data > 0 else 0 for e in calcul]
     return result
 
 coefs_and = (1, 1, -1)
@@ -39,15 +40,30 @@ Quand vous écrivez `len(serpent)`, Python fait appel à la méthode `__len__`. 
 
 class Neurone():
     def __init__(self, a:float, b:float, c:float)->None:
-        self.a=a
-        self.b=b
-        self.c=c
-    def __call__(self,x:float,y:float)->float:
+        self.a=Value(a)
+        self.b=Value(b)
+        self.c=Value(c)
+    def __call__(self,x:float,y:float)->Value:
         return fabrique(self.a,self.b,self.c)(x,y)
+
+    def parametres(self):
+        return [self.a, self.b, self.c]
 
 et = Neurone(*coefs_and)
 assert table(et) == [0, 0, 0, 1]
 n = Neurone(2, -1, 1)
-assert n(3, 4) == fabrique(2, -1, 1)(3, 4)
+assert n(3, 4).data == fabrique(2, -1, 1)(3, 4)
 
+b= 1
+c= -1
 
+E44 = Neurone(2,-1,2)(3,4)
+E44.backward()
+print(E44.data)
+for k in n.parametres():
+    print(k.data, k.grad)
+
+# Q2 – Effet du biais sur le score (étape 4.4)
+# Si c augmente de 1, le score auglente de 2
+# Pourquoi cette variation ne dépend-elle ni de x ni de y ? 
+# n.c.grad vaut toujours 1 car avec f = score : df/dc = 1 = cte indep de x et y
